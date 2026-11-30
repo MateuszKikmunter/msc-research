@@ -1,4 +1,4 @@
-% Combined preview of Chapters 1--7, with a shared bibliography.
+% Complete thesis, including front matter, Chapters 1--7 and appendices.
 \documentclass[12pt,a4paper]{article}
 \usepackage{fontspec}
 \usepackage{graphicx}
@@ -26,7 +26,8 @@
 \usepackage[hidelinks]{hyperref}
 \urlstyle{same}
 \renewcommand{\harvardurl}[1]{\url{#1}}
-\hypersetup{pdftitle={Thesis review},
+\input{frontmatter/details}
+\hypersetup{pdftitle={\thesisTitle},
   pdfauthor={Mateusz Kikmunter}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5\baselineskip}
@@ -34,8 +35,26 @@
 \setlength{\bibsep}{0.65\baselineskip}
 \renewcommand{\refname}{References}
 \begin{document}
-\input{chapters/abstract}
+\hypersetup{pageanchor=false}
+\input{frontmatter/title-page}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\input{frontmatter/declaration}
 \clearpage
+\phantomsection
+\addcontentsline{toc}{section}{List of Figures}
+\listoffigures
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{List of Tables}
+\listoftables
+\clearpage
+\tableofcontents
+\clearpage
+\input{chapters/abstract}
+\addcontentsline{toc}{section}{Abstract}
+\clearpage
+\pagenumbering{arabic}
 \input{chapters/introduction}
 \clearpage
 \input{chapters/literature-review}
