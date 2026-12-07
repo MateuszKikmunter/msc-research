@@ -35,16 +35,17 @@ is already the subject of ongoing research.
 For example, \citet{yan2026bottleneck} use trajectory analysis 
 to identify gaps in Text-to-SQL systems and develop a framework 
 for collecting required information before query generation.
-
 The literature reviewed in
 \hyperref[sec:literature-review]{Chapter~\ref*{sec:literature-review}}
-also covers aspects such as SQL correction, intermediate progress, 
+covers aspects including SQL correction, intermediate progress, 
 conversational evaluation and related topics.
 
-At the centre of this study is the question of 
-how recorded SQL attempts can be used 
-to explain performance of a deployed Text-to-SQL workflow.
-
+At the core of this study is the question of how recorded SQL attempts
+and database feedback can help explain differences in performance
+between models and across repeated runs of the same questions.
+It also examines which problems the models struggled with,
+including repeated execution errors and queries that executed successfully
+but returned incorrect results.
 In particular, the study connects these attempts 
 with database feedback and reference-result comparisons. 
 This allows the final outcome to be examined alongside SQL query revisions 
@@ -75,7 +76,7 @@ To address this question, the analysis is structured around five supporting sub-
 \begin{itemize}
   \item \textbf{RQ1:} What proportion of successful final outcomes were
   not achieved through clean direct success?
-  \item \textbf{RQ2:} How much final task success involved recovery from
+  \item \textbf{RQ2:} How many final task successes involved recovery from
   an initially unsuccessful SQL attempt?
   \item \textbf{RQ3:} How do the agents respond to database execution
   errors, and which observed patterns are associated with recovery
@@ -118,7 +119,7 @@ and their usefulness to the users were not examined and remain out of scope of t
 However, the developed software could support further evaluations if 
 the required evidence formats and comparison contracts are preserved.
 
-All source code, including the LaTeX source of this thesis, is available at
+All source code is available at
 \url{https://github.com/MateuszKikmunter/msc-research}.
 
 \subsection{Thesis Structure}

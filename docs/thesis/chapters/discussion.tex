@@ -35,7 +35,7 @@ which encouraged the agents to answer the question after a successful execution
 and did not require a separate correctness check. 
 Nonetheless, the agent received the executed SQL and a preview of its results, 
 so it could potentially identify a mismatch with the question. 
-Thus, semantic revision was possible but was not deliberately prompted, 
+Semantic revision was possible but was not deliberately prompted, 
 and the agent received no reference-correctness feedback.
 
 \subsubsection{What Responses To Errors Reveal}
@@ -266,7 +266,7 @@ would have to be evaluated as part of future work.
 
 \subsubsection{Focused Extensions}
 
-CB200-H043 also prompts investigation into whether more explicit guidance could alleviate issues with date formatting 
+Test case CB200-H043 highlights investigation into whether more explicit guidance could alleviate issues with date formatting 
 (see \hyperref[lst:executable-mismatch]{Listing~\ref*{lst:executable-mismatch}}), 
 e.g., by giving examples of the available date functions or validating month outputs. 
 This could then be assessed in terms of accuracy, number of further attempts and tokens consumed.
