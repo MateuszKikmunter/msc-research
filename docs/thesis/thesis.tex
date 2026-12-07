@@ -24,6 +24,11 @@
 \usepackage[round,authoryear]{natbib}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+% Chapters use top-level sections in the university's article template.
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\renewcommand{\theHfigure}{\thesection.\arabic{figure}}
+\renewcommand{\theHtable}{\thesection.\arabic{table}}
 \urlstyle{same}
 \renewcommand{\harvardurl}[1]{\url{#1}}
 \input{frontmatter/details}

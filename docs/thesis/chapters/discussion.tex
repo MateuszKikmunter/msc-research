@@ -3,15 +3,28 @@
 \label{sec:discussion}
 
 This chapter discusses the findings in relation to the research questions
-and previous work. It then considers the study's limitations,
+and previous work.
+\hyperref[sec:discussion-success-recovery]{Section~\ref*{sec:discussion-success-recovery}}
+addresses final success and recovery (RQ1 and RQ2),
+\hyperref[sec:discussion-error-responses]{Section~\ref*{sec:discussion-error-responses}}
+examines responses to execution errors (RQ3), and
+\hyperref[sec:discussion-difficulty]{Section~\ref*{sec:discussion-difficulty}}
+considers differences across difficulty groups (RQ4).
+\hyperref[sec:discussion-equal-outcomes]{Section~\ref*{sec:discussion-equal-outcomes}}
+discusses equal outcomes reached through different trajectories (RQ5)
+and stability across repetitions.
+The chapter then considers the study's limitations,
 practical implications and directions for future work.
 
 \subsection{Discussion Of The Research Questions}
 \label{sec:discussion-rqs}
 
 \subsubsection{Final Success and Recovery}
+\label{sec:discussion-success-recovery}
 
-Most of the standalone questions were answered correctly on the first SQL attempt. 
+Most of the 160 standalone questions per run were answered correctly on the first SQL attempt:
+76.25\% and 74.38\% for Nova, and 88.13\% and 88.75\% for Haiku,
+in the first and second runs respectively.
 Recovery contributed only a small number of final successes. 
 Both models recovered on exactly five questions in each run, 
 but their performance differed when execution errors occurred. 
@@ -28,6 +41,15 @@ This is important when using a model in the real world because obtaining
 the correct result is only part of the picture. 
 The recorded trajectories additionally show what issues were encountered 
 and how many additional SQL attempts were needed to reach the final answer.
+Repeated model invocations also consume tokens, so unsuccessful retry sequences
+matter when assessing the cost of obtaining an answer.
+The recorded token totals include retries
+(see \hyperref[app:resource-usage]{Appendix~\ref*{app:resource-usage}}).
+Identifying recurring SQL problems could guide targeted prompt changes,
+such as the date-function guidance proposed in
+\hyperref[sec:discussion-focused-extensions]{Section~\ref*{sec:discussion-focused-extensions}}.
+Further experiments would need to check whether these changes improve correctness
+and reduce repeated attempts and token use.
 
 The absence of semantic-revision successes needs a different interpretation. 
 This may be partly due to the instructions used in the experiments, 
@@ -39,6 +61,7 @@ Semantic revision was possible but was not deliberately prompted,
 and the agent received no reference-correctness feedback.
 
 \subsubsection{What Responses To Errors Reveal}
+\label{sec:discussion-error-responses}
 
 The models varied in their reactions to execution errors, 
 and sending another query did not always fix the issue. 
@@ -57,21 +80,30 @@ Therefore, treating every SQL modification as a repair,
 or assuming that successful execution meant the problem had been resolved, 
 would give a misleading account of the model's behaviour 
 (see \hyperref[sec:results-error-responses]{Section~\ref*{sec:results-error-responses}}).
+These findings support flagging retries that repeat the same error signature
+for review, even when the SQL text changes.
+When a revised query executes successfully, review should also check whether
+it still meets the request, particularly its grouping, ordering and aggregation requirements.
+Such checks could help identify unresolved problems before accepting the answer;
+their effectiveness would need to be tested in a deployment.
 
 \subsubsection{Difficulty and Concentrated Failures}
+\label{sec:discussion-difficulty}
 
 Haiku answered more medium and hard questions correctly than Nova,
 with a larger difference on hard questions.
 When looking only at clean direct successes, 
 Haiku still outperformed Nova (see \hyperref[sec:results-difficulty]{Section~\ref*{sec:results-difficulty}}).
 
-While the median number of attempts was one, 
-there were longer strings of failures on some of Nova's queries. 
-A few questions accounted for much of its SQL activity. 
-These included medium-difficulty questions with long retry sequences. 
-Breaking down the results by difficulty category helped to identify where performance was weaker. 
-However, that was not sufficient to understand the errors behind the failures. 
-The individual traces were needed to understand the errors and repeated actions behind those results.
+Most questions had only one SQL attempt, and the median count was one in every run.
+However, in Nova's second run, 12 of the 160 standalone questions used
+177 of its 334 SQL attempts, more than half of the total
+(see \hyperref[app:extended-sql-trajectories]{Appendix~\ref*{app:extended-sql-trajectories}}).
+Long sequences were not confined to hard questions: two medium questions
+used 28 and 24 attempts and both ended in execution failure.
+The difficulty breakdown identified groups with weaker performance,
+while the individual traces showed which errors persisted and how the SQL changed
+across retries.
 
 \citet{mitsopoulou2025analysis} similarly explain that broad difficulty 
 categories can obscure certain SQL issues. 
@@ -80,15 +112,17 @@ Likewise, in this study's medium and hard groups,
 the traces showed repeated execution problems that the overall group scores did not explain.
 
 \subsubsection{Equal Outcomes and Repetition Stability}
+\label{sec:discussion-equal-outcomes}
 
-Final correctness does not provide a complete view of models' performance. 
-Comparing the agents' behaviour over the same set of questions revealed more detail. 
-Both models eventually returned correct results, 
-as shown by the paired examples in \hyperref[sec:results-paired]{Section~\ref*{sec:results-paired}}. 
-However, in some cases, one model was able to produce the right answer on the first attempt, 
-whereas the other model had to recover from an error. 
-Their final correctness judgments were identical in the end, 
-but their trajectories show the paths they took to get the results.
+The paired statistical comparison supported higher mean final correctness for Haiku 
+(see \hyperref[sec:results-paired-test]{Section~\ref*{sec:results-paired-test}}).
+Comparing trajectories revealed a further difference within questions that both models
+answered correctly. In seven question pairs per repetition, one model succeeded
+directly while the other recovered from an execution error
+(see \hyperref[sec:results-paired]{Section~\ref*{sec:results-paired}}).
+These answers received the same correctness label, but one required database feedback
+and another SQL attempt. Final correctness alone did not show this difference
+in how the models reached their answers.
 
 Additionally, the comparison across runs identified another important factor. 
 Nova, in particular, would answer the same question correctly in one run and incorrectly in the other. 
@@ -211,6 +245,9 @@ kept its advantage after these questions were removed.
 A query was considered correct if it had the same result as the reference
 on the stored Chinook database.
 The same rule was applied to identify successful recoveries.
+This comparison took place offline, after the interaction had ended.
+The reference results were not supplied to the agent or used to prompt it
+until it produced a correct answer.
 According to \citet{zhong2020semantic},
 semantically distinct queries may produce an identical result
 on one database instance.
@@ -247,6 +284,15 @@ As this study showed, some queries executed successfully but returned incorrect 
 In a real-world deployment, repeated errors or uncertainty about the user's intent
 could be reasons to ask a human reviewer to inspect the query.
 The observed failures provide examples of cases where such checks might be useful.
+When the expected answer is unknown, repeated prompting alone provides no reliable
+way to decide whether a result is correct.
+For deployment, engineers could first test representative requests against
+independently checked reference queries.
+For new requests without a reference, a reviewer familiar with the data could
+inspect the SQL against the requested filters, grouping and calculations,
+and cross-check results against trusted reports where available.
+The traces can direct this review to problematic attempts, but do not by themselves
+verify an unfamiliar answer.
 
 SQLucid allows users to inspect intermediate query results and edit explanations
 to guide query correction \citep{tian2024sqlucid}.
@@ -265,6 +311,7 @@ The usefulness of such an approach and its impact on model performance
 would have to be evaluated as part of future work.
 
 \subsubsection{Focused Extensions}
+\label{sec:discussion-focused-extensions}
 
 Test case CB200-H043 highlights investigation into whether more explicit guidance could alleviate issues with date formatting 
 (see \hyperref[lst:executable-mismatch]{Listing~\ref*{lst:executable-mismatch}}), 
