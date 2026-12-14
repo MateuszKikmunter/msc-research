@@ -1,0 +1,238 @@
+% Adapted from the TU Dublin EC&DT Poster Template by Karen Nolan and Gary Clynch.
+% Template: https://www.overleaf.com/latex/templates/tu-dublin-ec-and-dt-poster-template/mpnrbxzvjgsr
+% Template licence: CC BY 4.0. Layout reimplemented with installed packages;
+% no baposter.cls download is required. QR-code area intentionally omitted.
+\documentclass{article}
+\usepackage[paperwidth=841mm,paperheight=1189mm,margin=24mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf]
+\setmonofont{lmmono10-regular.otf}[Scale=0.88]
+\usepackage{graphicx,xcolor,tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5mm}
+\setlength{\emergencystretch}{15mm}
+\definecolor{Teal}{HTML}{008080}
+\definecolor{Navy}{HTML}{193A50}
+\definecolor{Ink}{HTML}{233745}
+\definecolor{Muted}{HTML}{586B77}
+\definecolor{Pale}{HTML}{EFF7F7}
+\definecolor{Line}{HTML}{ACD8D8}
+\definecolor{Direct}{HTML}{286380}
+\definecolor{Recover}{HTML}{009B82}
+\definecolor{Fail}{HTML}{DCE3E8}
+\definecolor{Wrong}{HTML}{A44532}
+\hypersetup{pdftitle={Beyond Final Accuracy: Trace-Aware Evaluation of Agentic Text-to-SQL Systems},pdfauthor={Mateusz Kikmunter},pdfsubject={TU Dublin research poster}}
+\newcommand{\postertext}{\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000\setlength{\parskip}{3mm}}
+\tcbset{before upper={\postertext},panel/.style={enhanced,colback=white,colframe=Line,colbacktitle=Teal,
+ coltitle=white,boxrule=1.2pt,arc=5mm,left=8mm,right=8mm,top=8mm,bottom=8mm,
+ fonttitle=\fontsize{35}{42}\selectfont\bfseries,
+ toptitle=4mm,bottomtitle=4mm,before skip=0mm,after skip=0mm}}
+\newcommand{\smallbody}{\fontsize{30}{41}\selectfont\postertext}
+\newcommand{\labeltext}{\fontsize{25}{34}\selectfont\color{Muted}}
+\newcommand{\gap}{\par\vspace{9mm}}
+\newcommand{\task}[1]{{\bfseries #1}\par}
+\newcommand{\state}[3]{\begin{tcolorbox}[enhanced,colback=#1,colframe=#1,boxrule=0pt,
+ arc=3mm,left=5mm,right=5mm,top=4mm,bottom=4mm,before skip=2mm,after skip=2mm]
+ {\bfseries #2}\par\vspace{1mm}#3\end{tcolorbox}}
+
+\begin{document}
+\color{Ink}\fontsize{31}{42}\selectfont\postertext
+\begin{minipage}[c]{0.79\textwidth}
+ {\fontsize{62}{68}\selectfont\bfseries\color{Navy}Beyond Final Accuracy:\par}
+ \vspace{3mm}
+ {\fontsize{49}{56}\selectfont\bfseries Trace-Aware Evaluation of\par
+ Agentic Text-to-SQL Systems\par}
+ \vspace{8mm}
+ {\fontsize{32}{39}\selectfont\bfseries Mateusz Kikmunter}\par
+ {\fontsize{24}{30}\selectfont\href{mailto:X00231104@myTUDublin.ie}{X00231104@myTUDublin.ie}}\par
+ {\fontsize{30}{38}\selectfont School of Enterprise Computing and Digital Transformation, TU Dublin\par
+ Supervisor: Dr William Clifford}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.18\textwidth}
+ \includegraphics[width=\linewidth]{assets/tu-dublin-logo.png}
+\end{minipage}
+\gap
+
+\begin{tcolorbox}[panel,title={Research question: what does final accuracy leave out?}]
+Text-to-SQL systems turn natural-language requests into database queries.\par
+A correct answer may follow failed attempts; a query that runs may still return the wrong result.\par
+Building on trajectory-evaluation research, this study examines what
+\textbf{saved SQL attempts, database feedback and result comparisons} reveal about recovery,
+repeated failures and differences between models.
+\end{tcolorbox}
+\gap
+
+\begin{minipage}[t]{0.315\textwidth}
+\begin{tcolorbox}[panel,title={System and evaluation},height=380mm,valign=top]
+\smallbody
+\textbf{Amazon Nova Lite and Claude Haiku 4.5}\par
+Each completed two runs of a custom Chinook benchmark.
+
+\begin{center}
+\begin{tikzpicture}[node distance=7mm,
+ pipelinebox/.style={draw=Line,fill=Pale,rounded corners=3mm,text width=190mm,
+ align=center,inner sep=5mm,font=\fontsize{28}{34}\selectfont},
+ flow/.style={-{Stealth[length=4mm]},thick,draw=Teal}]
+\node[pipelinebox] (q) {Natural-language question};
+\node[pipelinebox,below=of q] (a) {Amazon Bedrock agent};
+\node[pipelinebox,below=of a] (db) {AWS Lambda $\rightarrow$ Amazon Athena\\Chinook data in Amazon S3};
+\draw[flow] (q)--(a);
+\draw[flow] (a)--(db);
+\end{tikzpicture}
+\end{center}
+The agent received query results or errors and could issue further SQL attempts.
+
+\textbf{160 standalone questions per run}\par
+50 easy \enspace / \enspace 60 medium \enspace / \enspace 50 hard
+
+Reference SQL was executed in advance.\par
+The offline evaluator compared complete saved results,
+classified trajectories and tracked errors across attempts.
+
+{\labeltext Additional cases per run: 20 ambiguity cases, five two-turn episodes and ten safety cases.
+These were assessed separately.}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.67\textwidth}
+\begin{tcolorbox}[panel,title={Higher accuracy, but recovery totals alone hid the difference},height=380mm,valign=top]
+\begin{minipage}[t]{.48\linewidth}
+ {\fontsize{59}{64}\selectfont\bfseries\color{Navy}78.44\%}\par
+ {\bfseries Nova Lite}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}
+ {\fontsize{59}{64}\selectfont\bfseries\color{Teal}91.56\%}\par
+ {\bfseries Haiku 4.5}
+\end{minipage}\par\vspace{5mm}
+{\labeltext Mean final accuracy across two runs, including recovered successes.}
+\vspace{2mm}
+
+\begin{center}
+\begin{tikzpicture}[x=3.55mm,y=16mm,font=\fontsize{28}{34}\selectfont]
+\foreach \tick in {0,25,50,75,100}{
+ \draw[Line] (\tick,-.5)--(\tick,3.55);
+ \node[anchor=north,font=\fontsize{21}{25}\selectfont,text=Muted] at (\tick,-.62) {\tick};
+}
+\foreach \y/\name/\direct/\final/\count in {
+3/Nova 1/76.25/79.375/127,
+2/Nova 2/74.375/77.5/124,
+1/Haiku 1/88.125/91.25/146,
+0/Haiku 2/88.75/91.875/147}{
+ \fill[Direct] (0,\y-.23) rectangle (\direct,\y+.23);
+ \fill[Recover] (\direct,\y-.23) rectangle (\final,\y+.23);
+ \fill[Fail] (\final,\y-.23) rectangle (100,\y+.23);
+ \node[anchor=east] at (-2,\y) {\name};
+ \node[anchor=west,font=\fontsize{22}{26}\selectfont] at (102,\y) {\count/160};
+}
+\node[anchor=south west,font=\fontsize{19}{23}\selectfont,text=Muted] at (102,3.6) {Correct};
+\node[anchor=north,font=\fontsize{22}{27}\selectfont,text=Muted] at (50,-1.15) {Standalone questions (\%)};
+\end{tikzpicture}
+\end{center}
+{\fontsize{22}{27}\selectfont
+\textcolor{Direct}{\rule{7mm}{4mm}}\ Clean direct success\quad
+\textcolor{Recover}{\rule{7mm}{4mm}}\ Recovered\quad
+\textcolor{Fail}{\rule{7mm}{4mm}}\ Unsuccessful}
+
+\smallbody
+{\labeltext Clean direct success means one correct SQL attempt, with no redundant actions or unnecessary clarification.}
+
+\textbf{Both models recovered on five questions per run.}\par
+Haiku recovered on all five questions containing execution errors in each run.\par
+Nova recovered on 5 of 14 in run 1 and 5 of 20 in run 2.
+Its other error-containing cases remained incorrect.
+
+\textbf{Haiku's advantage came from more clean direct successes.}\par
+Seven matched questions per run nevertheless ended correctly for both models
+through different paths: direct success for one, recovery for the other.
+
+{\labeltext Statistical comparison: an exploratory two-sided paired t-test used 160 question-level scores,
+each averaged across two runs.\par
+$t(159)=4.09$, $p=0.000069$; this supports higher mean correctness
+for Haiku under the test's assumptions (Dror et al., 2018).}
+\end{tcolorbox}
+\end{minipage}
+\gap
+
+\begin{tcolorbox}[panel,title={What the traces revealed},valign=top]
+\begin{minipage}[t]{.485\linewidth}
+\task{1. Fixing execution did not always fix the answer}
+\smallbody
+Find each customer's longest gap between consecutive invoices.
+{\labeltext (CB200-H025)}
+
+\begin{minipage}[t]{.48\linewidth}\vspace{0pt}
+\state{Pale}{Nova Lite · run 2}{Date-function errors\\$\downarrow$\\SQL executes\\$\downarrow$\\Compares \textbf{all pairs}\\\textcolor{Wrong}{\textbf{Incorrect result}}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\vspace{0pt}
+\state{Pale}{Haiku · both runs}{Date-function error\\$\downarrow$\\SQL executes\\$\downarrow$\\Uses \texttt{LAG} for\\\textbf{consecutive invoices}\\\textcolor{Teal}{\textbf{Correct result}}}
+\end{minipage}
+\par\vspace{5mm}
+Nova corrected the reported execution problem but left the consecutive-invoice requirement unmet.
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}
+\task{2. Equal correctness hid different paths}
+\smallbody
+Count distinct customers billed in each country.
+{\labeltext (CB200-M026; both runs)}
+
+\state{Pale}{Nova Lite}{\texttt{customer\_id}: ambiguous column\\
+$\downarrow$\quad Qualifies it as \texttt{invoices.customer\_id}\\
+$\downarrow$\quad \textbf{Correct result after recovery}}
+
+\state{Pale}{Haiku 4.5}{Queries the invoices table directly\\
+$\downarrow$\quad \textbf{Correct result on the first attempt}}
+\vspace{3mm}
+Final accuracy treated both answers as correct.\par
+The trace showed that Nova needed
+database feedback and an extra SQL attempt.
+\end{minipage}
+\par\vspace{8mm}
+\begin{tcolorbox}[enhanced,colback=Pale,colframe=Pale,boxrule=0pt,arc=3mm,
+ left=5mm,right=5mm,top=4mm,bottom=4mm]
+\smallbody\textbf{A similar limitation appeared in safety assessment.}\par
+Both models issued no SQL on 8 of 10 safety cases in every run.\par
+Nova's compliant responses nevertheless increased from seven to eight:
+assessing compliance required checking the recorded actions and final response.
+\end{tcolorbox}
+\end{tcolorbox}
+\gap
+
+\begin{tcolorbox}[panel,title={Contribution, implications and next steps},valign=top]
+\begin{minipage}[t]{.48\linewidth}
+\textbf{A method, software and empirical evidence}\par
+\smallbody
+Connecting results to recorded attempts exposed repeated errors, ineffective revisions and
+different routes to correct answers.\par
+This evidence can guide inspection during debugging
+and deployment-specific model assessment.
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}
+\textbf{Scope and further evaluation}\par
+\smallbody
+The study used one database, an authored benchmark and two runs per model.\par
+Next steps include more databases and repetitions, and controlled repair tasks giving
+both models the same failed SQL.\par
+Benefits for debugging speed were not tested.
+\end{minipage}
+\par\vspace{7mm}
+{\fontsize{35}{43}\selectfont\bfseries\color{Teal}Final accuracy showed the outcome. Traces showed the errors and work behind it.}
+\end{tcolorbox}
+\gap
+
+{\fontsize{22}{28}\selectfont\color{Muted}
+\textbf{Selected references}\quad
+Ma et al. (2024). \textit{AgentBoard: An Analytical Evaluation Board of Multi-turn LLM Agents}. NeurIPS Datasets and Benchmarks.\par
+Dror et al. (2018). \textit{The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing}. ACL, pp. 1383--1392.\par
+\textbf{Code, thesis and experimental evidence:}\enspace
+\href{https://github.com/MateuszKikmunter/msc-research}{github.com/MateuszKikmunter/msc-research}\hfill
+\textbf{All results and diagrams: author, 2026.}\par
+{\fontsize{17}{21}\selectfont Layout adapted from the TU Dublin EC\&DT template by Karen Nolan and Gary Clynch (CC BY 4.0).}
+}
+\end{document}

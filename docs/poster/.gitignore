@@ -1,0 +1,7 @@
+.build/
+*.aux
+*.log
+*.out
+*.xdv
+*.fls
+*.fdb_latexmk
